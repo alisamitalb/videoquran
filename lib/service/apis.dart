@@ -11,6 +11,45 @@ enum Resolution {youtube,tiktok,instagram}
 Future<String?> getUrlAudio(int s, int ayah, String idReader) async {
   String url;
 
+  https://everyayah.com/data/warsh/warsh_Abdul_Basit_128kbps/
+  if(idReader == "ar.warshyassinaljazaery"){
+    url = "https://everyayah.com/data/warsh_yassin_al_jazaery_64kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+
+    if(idReader == "ar.warshAbdulBasit"){
+    url = "https://everyayah.com/data/warsh_Abdul_Basit_128kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+
+    if(idReader == "ar.warshibrahimaldosary"){
+    url = "https://everyayah.com/data/warsh_ibrahim_aldosary_128kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+
+    if(idReader == "ar.KhaalidAbdullaahalQahtaanee"){
+    url = "https://everyayah.com/data/Khaalid_Abdullaah_al-Qahtaanee_192kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+
+
+
+
+
+  if(idReader == "ar.ahmedneana"){
+    url = "https://everyayah.com/data/Ahmed_Neana_128kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+  if(idReader == "ar.muhsinalqasim"){
+    url = "https://everyayah.com/data/Muhsin_Al_Qasim_192kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+  if(idReader == "ar.salahaludair"){
+    url = "https://everyayah.com/data/Salah_Al_Budair_128kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+  if(idReader == "ar.abdullahmatroud"){
+    url = "https://everyayah.com/data/Abdullah_Matroud_128kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+  if(idReader == "ar.mahmoudbanna"){
+    url = "https://everyayah.com/data/mahmoud_ali_al_banna_32kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
+  if(idReader == "ar.alijaber"){
+    url = "https://everyayah.com/data/Ali_Jaber_64kbps/${padNumber(s)}${padNumber(ayah)}.mp3";
+  }else
   if (idReader == "ar.yasser") {
     url =
         "https://the-quran-project.github.io/Quran-Audio/Data/4/${s}_$ayah.mp3";
@@ -24,7 +63,6 @@ Future<String?> getUrlAudio(int s, int ayah, String idReader) async {
     url =
         "https://the-quran-project.github.io/Quran-Audio/Data/3/${s}_$ayah.mp3";
   } else {
-    // إذا كان القارئ ليس من ضمن القائمة السابقة، يتم جلب الرابط من API
     url = "https://api.alquran.cloud/v1/ayah/$s:$ayah/$idReader";
     final response = await http.get(Uri.parse(url));
 
@@ -378,7 +416,98 @@ final List<Map<String, dynamic>> reciters = [
     "englishName": "Yasser",
     "format": "audio",
     "type": "versebyverse"
-  }
+  },
+  {
+    "identifier": "ar.alijaber",
+    "language": "ar",
+    "name": "علي جابر",
+    "englishName": "Ali Jaber",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.mahmoudbanna",
+    "language": "ar",
+    "name": "محمود علي البنا",
+    "englishName": "mahmoud_ali_al_banna",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.mahmoudbanna",
+    "language": "ar",
+    "name": "محمود علي البنا",
+    "englishName": "mahmoud_ali_al_banna",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.abdullahmatroud",
+    "language": "ar",
+    "name": "عبدالله مطرود",
+    "englishName": "Abdullah Matroud",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.salahaludair",
+    "language": "ar",
+    "name": "صلاح البدير",
+    "englishName": "Abdullah Matroud",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.muhsinalqasim",
+    "language": "ar",
+    "name": "عبدالمحسن قاسم",
+    "englishName": "Abdullah Matroud",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.ahmedneana",
+    "language": "ar",
+    "name": "أحمد نعينع ",
+    "englishName": "Ahmed_Neana",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.KhaalidAbdullaahalQahtaanee",
+    "language": "ar",
+    "name": "خالد عبدالله القحطاني",
+    "englishName": "KhaalidAbdullaahalQahtaanee",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.warshyassinaljazaery",
+    "language": "ar",
+    "name": "ياسين الجزائري (برواية ورش)",
+    "englishName": "warsh_yassin_al_jazaery",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.warshAbdulBasit",
+    "language": "ar",
+    "name": "عبداباسط (برواية ورش)",
+    "englishName": "warsh_yassin_al_jazaery",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+  {
+    "identifier": "ar.warshibrahimaldosary",
+    "language": "ar",
+    "name": "ابراهيم الدوسري (برواية ورش)",
+    "englishName": "warshibrahimaldosary",
+    "format": "audio",
+    "type": "versebyverse"
+  },
+
+
+
 ];
 final List<Map<String, dynamic>> tafser = [
   {

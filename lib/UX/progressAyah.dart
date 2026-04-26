@@ -472,8 +472,8 @@ Future<String> generateQuranImage(
         ..color =
             mySettings.backgroundVideoPath != "" ||
                 appState.videoEditFile.path != ""
-            ? Colors.transparent
-            : mySettings.backColor,
+                ? Colors.transparent
+                :  Colors.transparent,
     );
   }
   if (surah != 1 && ayah == 1) {
@@ -519,7 +519,7 @@ Future<String> generateQuranImage(
             mySettings.backgroundVideoPath != "" ||
                 appState.videoEditFile.path != ""
             ? Colors.transparent
-            : mySettings.backColor,
+            :  Colors.transparent,
     );
   }
 
@@ -806,7 +806,8 @@ Future<List<String>> createQuranVideosWithoutAudio({
     if (hasBackground) {
       // معالجة الصورة الأمامية
       String imageFilter =
-          "[0:v]colorkey=0x000000:0.5:0.2,scale=${config.resolution.width}:${config.resolution.height},format=rgba";
+         // "[0:v]colorkey=0x000000:0.5:0.2,"
+          "scale=${config.resolution.width}:${config.resolution.height},format=rgba";
 
       if (config.fadeEnabled && config.fadeEnabledText) {
         imageFilter +=

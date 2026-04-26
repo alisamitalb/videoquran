@@ -64,7 +64,7 @@ class _ViewportetState extends State<Viewportet> {
       _fadeTimer = Timer.periodic(
         Duration(seconds: appState.videoConfig.fadeDuration.inSeconds * 2),
         (_) {
-          if (!_isMounted) return; // 🔴 يمنع التحديث بعد dispose
+          if (!_isMounted) return;
 
           setState(() {
             _opacity = _opacity == 1.0 ? 0.0 : 1.0;
@@ -130,6 +130,19 @@ class _ViewportetState extends State<Viewportet> {
       if (appState.ayahsNum.isNotEmpty &&
           appState.ayahs.isNotEmpty &&
           appState.ayahsNum.contains(appState.selectAyah)) {
+        // String a="";
+        // for(int i = 0; i < appState.ayahs.length-1; i++){
+        //   var  s = await widget.fetchAyahText(
+        //     appState.ayahs[appState.ayahsNum[i]].surah,
+        //
+        //     appState.ayahs[appState.ayahsNum[i]].ayah,
+        //   );
+        //   a+=s!.text+" ${appState.ayahsNum[i]} ";
+        //
+        // }
+        // fetchedAyah= Ayah(surah: 1, ayah: 1, text: "${a}");
+
+
         fetchedAyah = await widget.fetchAyahText(
           appState.ayahs[appState.ayahsNum.indexOf(appState.selectAyah)].surah,
 

@@ -256,49 +256,88 @@ class _EffectsState extends State<Effects> {
                         },
                       ),
                       if (settings.enableColorFilter)
-                        Column(
-                          children: [
-                            ColorPickerButton(
-                              color: settings.imageColor,
-                              onColorChanged: (color) {
-                                settings.imageColor = color;
-                                appState.updateTextSettings(settings);
-                              },
-                            ),
-                            DropdownMenu<BlendMode>(
-                              initialSelection: settings.imageBlendModeColor,
-                              dropdownMenuEntries: BlendMode.values.map((mode) {
-                                return DropdownMenuEntry<BlendMode>(
-                                  value: mode,
-                                  label: mode
-                                      .toString()
-                                      .split('.')
-                                      .last, // عرض اسم الوضع فقط
-                                );
-                              }).toList(),
-                              onSelected: (BlendMode? newMode) {
-                                if (newMode != null) {
-                                  // تأكد من تحديث الحالة إذا كنت تستخدم StatefulWidget
-                                  setState(() {
-                                    settings.imageBlendModeColor = newMode;
-                                  });
-                                }
-                              },
-                            ),
-                            Slider(
-                              value: settings.imageColor.opacity * 100,
-                              min: 0,
-                              max: 100,
-                              divisions: 100,
-                              label:
-                                  'شفافية فلتر اللون: ${settings.imageColor.opacity.toStringAsFixed(2)}',
-                              onChanged: (value) {
-                                settings.imageColor = settings.imageColor
-                                    .withOpacity(value / 100);
-                                appState.updateTextSettings(settings);
-                              },
-                            ),
-                          ],
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // السطر الأول: اختيار اللون ونمط الدمج
+                              Row(
+                                children: [
+                                  // زر اختيار اللون مع تسمية بسيطة
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ColorPickerButton(
+                                        color: settings.imageColor,
+                                        onColorChanged: (color) {
+                                          settings.imageColor = color;
+                                          appState.updateTextSettings(settings);
+                                        },
+                                      ),
+                                      const Text("اللون", style: TextStyle(fontSize: 10)),
+                                    ],
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(),
+                                      ),
+                                      child: DropdownButtonHideUnderline(
+                                        child: DropdownButton<BlendMode>(
+                                          value: settings.imageBlendModeColor,
+                                          isExpanded: true,
+
+                                          items: BlendMode.values.map((mode) {
+                                            return DropdownMenuItem<BlendMode>(
+                                              value: mode,
+                                              child: Text(mode.toString().split('.').last),
+                                            );
+                                          }).toList(),
+                                          onChanged: (newMode) {
+                                            if (newMode != null) {
+                                              setState(() {
+                                                settings.imageBlendModeColor = newMode;
+                                              });
+                                              appState.updateTextSettings(settings);
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 8),
+
+
+                              Row(
+                                children: [
+                                  Icon(Icons.opacity, size: 18, ),
+                                  Expanded(
+                                    child:
+                                       Slider(
+                                        value: settings.imageColor.opacity,
+                                        min: 0.0,
+                                        max: 1.0,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            settings.imageColor = settings.imageColor.withOpacity(value);
+                                          });
+                                          appState.updateTextSettings(settings);
+                                        },
+                                      ),
+                                    ),
+
+
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                   ),

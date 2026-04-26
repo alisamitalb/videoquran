@@ -10,7 +10,7 @@ class GlassyContainer extends StatelessWidget {
   final double? width;
   final double? height;
   final double borderRadiusValue;
-  final double blur;
+  final double? blur;
   final Color? tintColor;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
@@ -22,7 +22,7 @@ class GlassyContainer extends StatelessWidget {
     this.width,
     this.height,
     this.borderRadiusValue = _kBorderRadius,
-    required this.blur ,
+     this.blur ,
     this.tintColor,
     this.padding = const EdgeInsets.all(0),
     this.margin = EdgeInsets.zero,
@@ -43,7 +43,7 @@ class GlassyContainer extends StatelessWidget {
       child: ClipRRect(
         borderRadius: borderRadius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          filter: ImageFilter.blur(sigmaX: blur!, sigmaY: blur!),
           child: Container(
             width: width,
             height: height,

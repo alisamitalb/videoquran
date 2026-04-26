@@ -543,6 +543,7 @@ class _VideoListItem extends StatelessWidget {
                         fontFamily: "elgreep"
                       ),
                     ),
+                  
                 ],
               ),
             ),

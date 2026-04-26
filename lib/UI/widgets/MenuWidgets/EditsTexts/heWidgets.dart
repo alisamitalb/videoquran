@@ -183,7 +183,7 @@ class ColorPickerButton extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.grey.shade300, width: 2),
           boxShadow: const [
             BoxShadow(
