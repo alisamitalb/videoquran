@@ -424,6 +424,8 @@ class _AyahsEditState extends State<AyahsEdit> {
                           ListMy(getlist: surahs, appState: appState),
                     );
                     setState(() {
+
+
                       _selectedFromAyah = 1;
                       _selectedToAyah = 1;
                     });
