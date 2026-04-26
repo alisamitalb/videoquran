@@ -157,11 +157,12 @@ class MenuEdits extends StatelessWidget {
     }
   }
 
-  /// Builds the detailed editing panel for the selected category.
+
   Widget _buildEditPanel(BuildContext context, AppState appState) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    double panelHeight = 420;
+    MediaQueryData mediaQuery = MediaQuery.of(context);
+    double panelHeight = mediaQuery.size.height/1.6;
     if (appState.menu_edit == 0) panelHeight = 350;
 
     return GlassyContainer(

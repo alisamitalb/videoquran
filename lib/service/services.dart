@@ -91,6 +91,7 @@ Future<void> createAppFolders() async {
   await Directory('$basePath/data/video').create(recursive: true);
   await Directory('$basePath/data/image').create(recursive: true);
   await Directory('$basePath/data/update').create(recursive: true);
+  await Directory('$basePath/data/fonts').create(recursive: true);
   await Directory('$basePath/final').create(recursive: true);
 }
 

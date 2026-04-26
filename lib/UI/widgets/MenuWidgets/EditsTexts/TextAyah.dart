@@ -1,10 +1,14 @@
+import 'dart:io';
 import 'dart:ui';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:videoquran/Model/textSettingsModel.dart';
 import 'package:videoquran/service/AppState.dart';
 import 'package:videoquran/service/apis.dart';
+import 'package:videoquran/service/services.dart';
 
 // --- Styling Constants ---
 const Duration _kAnimationDuration = Duration(milliseconds: 300);
@@ -38,6 +42,12 @@ Widget buildTextSettingsPanel(
             children: [
               _buildTabContent(
                 child: _TabText(
+                  appState: appState,
+                  currentSettings: currentSettings,
+                ),
+              ),
+              _buildTabContent(
+                child: TabFont(
                   appState: appState,
                   currentSettings: currentSettings,
                 ),
@@ -111,6 +121,10 @@ Widget _buildSettingsNavigationBar(
                 label: "النص",
               ),
               BottomNavigationBarItem(
+                icon: Icon(Icons.font_download_rounded),
+                label: "الخط",
+              ),
+              BottomNavigationBarItem(
                 icon: Icon(CupertinoIcons.wand_stars_inverse),
                 label: "الظل",
               ),
@@ -165,47 +179,6 @@ class _TabText extends StatelessWidget {
                   appState.updateTextSettings(currentSettings);
                 },
               ),
-              const _DividerGlassy(),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    labelText: 'نوع الخط',
-                    border: InputBorder.none,
-                    prefixIcon: Icon(
-                      CupertinoIcons.textformat_alt,
-                      size: 20,
-                      color: theme.iconTheme.color?.withOpacity(0.7),
-                    ),
-                  ),
-                  value: currentSettings.fontFamily,
-                  items: List.generate(
-                    fontList.length,
-                    (index) => DropdownMenuItem(
-                      value: fontList[index],
-                      child: Text(
-                        fontListNames[index],
-                        style: TextStyle(
-                          fontFamily: fontList[index],
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ),
-                  onChanged: (v) {
-                    if (v != null) {
-                      currentSettings.fontFamily = v;
-                      appState.updateTextSettings(currentSettings);
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
         const SizedBox(height: _kItemSpacing),
         _GlassyContainer(
           child: Column(
@@ -222,7 +195,7 @@ class _TabText extends StatelessWidget {
               const _DividerGlassy(),
               ColorPickerCard(
                 icon: CupertinoIcons.color_filter_fill,
-                title: 'لون الخلفية (للنص)',
+                title: 'لون الخلفية',
                 color: currentSettings.backColor,
                 onChanged: (color) {
                   currentSettings.backColor = color;
@@ -233,8 +206,250 @@ class _TabText extends StatelessWidget {
           ),
         ),
       ],
+    )
+    )
+   ] );
+  }
+}
+
+
+class TabFont extends StatefulWidget {
+  final AppState appState;
+  final TextSettingsModel currentSettings;
+
+  const TabFont({super.key, required this.appState, required this.currentSettings});
+
+  @override
+  State<TabFont> createState() => _TabFontState();
+}
+Future<void> loadDynamicFont(String filePath) async {
+  try {
+    final File fontFile = File(filePath);
+    final List<int> fontBytes = await fontFile.readAsBytes();
+
+    // نستخدم اسم الملف كـ Font Family Name
+    final String familyName = filePath.split('/').last;
+
+    final fontLoader = FontLoader(familyName);
+    fontLoader.addFont(Future.value(ByteData.view(Uint8List.fromList(fontBytes).buffer)));
+    await fontLoader.load();
+
+    print("تم تحميل الخط بنجاح: $familyName");
+  } catch (e) {
+    print("خطأ في تحميل الخط: $e");
+  }
+}
+
+class _TabFontState extends State<TabFont> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExternalFonts();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+   List<FileSystemEntity> files =[];
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      children: [
+        _GlassyContainer(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TabBar(
+                controller: _tabController,
+                tabs: const [
+                  Tab(icon: Icon(Icons.font_download), text: "الخطوط"),
+                  Tab(icon: Icon(Icons.add_box), text: "إضافة خط"),
+                ],
+              ),
+              SizedBox(
+                height: 300,
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildFontList(theme),
+                      _buildAddFontPlaceholder(theme),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
+  Widget _buildAddFontPlaceholder(ThemeData theme) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Divider(height: 1),
+          Expanded(
+
+            child: ListView.separated(
+              padding: const EdgeInsets.only(top: 1, bottom: 100),
+              itemCount: files.length+1,
+              separatorBuilder: (context, index) => Divider(
+                height: 1,
+                color: theme.dividerColor.withOpacity(0.2),
+                indent: 20,
+                endIndent: 20,
+              ),
+              itemBuilder: (context, inde) {
+                final index = inde>0?inde-1:inde;
+                final fontPath = files[index].path;
+                final fontname = fontPath.split("/").last;
+                final fontName = fontname.split(".").first;
+                final isSelected = fontname == widget.currentSettings.fontFamily;
+
+                return inde==0?ListTile(
+                  dense: true,
+                  visualDensity: VisualDensity.compact,
+                  title: Text(
+                      "اختر خط من الجهاز"),
+                  trailing:  Icon(Icons.file_upload,),
+               onTap:  () async {
+                 try {
+                   FilePickerResult? result = await FilePicker.pickFiles(
+                     type: FileType.custom,
+                     allowedExtensions: ['ttf', 'otf'],
+                   );
+
+                   if (result != null && result.files.single.path != null) {
+                     File file = File(result.files.single.path!);
+                     String fileName = result.files.single.name;
+
+                     final directory = await getAppStoragePath();
+                     // إنشاء المجلد إذا لم يكن موجوداً
+                     final folder = Directory('${directory}/data/fonts');
+                     if (!await folder.exists()) {
+                       await folder.create(recursive: true);
+                     }
+
+                     final File newFile = await file.copy('${folder.path}/$fileName');
+
+                     // تحديث الواجهة فوراً
+                     setState(() {
+                       // هنا نقوم باستدعاء دالة تحديث القائمة (سنكتبها بالأسفل)
+                       _loadExternalFonts();
+                     });
+
+                     ScaffoldMessenger.of(context).showSnackBar(
+                       SnackBar(content: Text('تم حفظ الخط في: $fileName')),
+                     );
+                   }
+                 } catch (e) {
+                   print("Error saving font: $e");
+                 }
+               },
+
+                ):ListTile(
+                  selected: isSelected,
+                  trailing: isSelected
+                      ? Icon(Icons.check, color: theme.colorScheme.primary)
+                      : null,
+                  title: Text(
+                    fontName,
+                    style: TextStyle(
+                      fontFamily: fontPath,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  onTap: () async {
+                    if (fontPath.isNotEmpty) {
+                      await loadDynamicFont(fontPath);
+                      setState(() {
+                        widget.currentSettings.fontFamily = fontPath.split('/').last;
+                      });
+
+                      widget.appState.updateTextSettings(widget.currentSettings);
+                    }
+                  },
+                );
+
+              },
+
+            ),
+          ),
+
+        ],
+      ),
+    );
+  }
+  List<File> externalFonts = [];
+
+// دالة لقراءة الملفات من المجلد
+  Future<void> _loadExternalFonts() async {
+    final directory = await getAppStoragePath();
+    final folder = Directory('${directory}/data/fonts');
+
+    if (await folder.exists()) {
+      // جلب كل ملفات ttf و otf
+      files = folder.listSync();
+      setState(() {
+        externalFonts = files
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.ttf') || f.path.endsWith('.otf'))
+            .toList();
+      });
+
+    }
+  }
+
+
+  Widget _buildFontList(ThemeData theme) {
+    return Container(
+
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: fontList.length,
+        separatorBuilder: (context, index) => Divider(
+          height: 1,
+          color: theme.dividerColor.withOpacity(0.2),
+          indent: 20,
+          endIndent: 20,
+        ),
+        itemBuilder: (context, index) {
+          final font = fontList[index];
+          final isSelected = font == widget.currentSettings.fontFamily;
+
+          return ListTile(
+            // جعل العنصر المختار بلون مختلف قليلاً
+            selected: isSelected,
+
+            title: Text(
+              fontListNames[index],
+              style: TextStyle(
+                fontFamily: font,
+              ),
+            ),
+            onTap: () {
+              if (font.isNotEmpty) {
+                setState(() { // لإعادة بناء الواجهة وتحديث علامة الصح
+                  widget.currentSettings.fontFamily = font;
+                });
+                widget.appState.updateTextSettings(widget.currentSettings);
+              }
+            },
+          );
+        },
+      ),
+    );
+  }
+
+
+
 }
 
 class _TabShadow extends StatelessWidget {
