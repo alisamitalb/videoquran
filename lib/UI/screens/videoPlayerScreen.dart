@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:videoquran/UI/widgets/MenuWidgets/AyahsEdit.dart';
 import 'package:videoquran/UI/widgets/glassyContainer.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
@@ -187,7 +188,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
     final fileName = file.path.split('/').last;
     final info = extractFileInfo(fileName);
-
+    bool _tafser = false;
     if (info.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("⚠️ لم يتم التعرف على معلومات الملف")),
@@ -195,7 +196,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       return;
     }
     String reciterName = reciters.firstWhere((r) => r['identifier'] == info['reciter'])['name'];
-// الطريقة الأكثر أماناً
+
     String surahName = surahs.firstWhere(
             (r) => r['number'].toString() == info['surah'])['name'];
 
